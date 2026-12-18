@@ -1,0 +1,30 @@
+services:
+  bot:
+    build: .
+    container_name: discord-bot-v2
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATA_DIR: /app/data
+    volumes:
+      - bot-data:/app/data
+
+  # Optional SaseQ/discord-mcp server for AI assistant integration (Claude, Antigravity, Cursor, etc.)
+  # Start with: docker compose --profile mcp up -d
+  # MCP HTTP endpoint: http://localhost:8085/mcp
+  discord-mcp:
+    image: saseq/discord-mcp:latest
+    container_name: discord-mcp
+    profiles:
+      - mcp
+    restart: unless-stopped
+    ports:
+      - "8085:8085"
+    environment:
+      SPRING_PROFILES_ACTIVE: http
+      DISCORD_TOKEN: ${DISCORD_MCP_TOKEN:-${DISCORD_TOKEN}}
+      DISCORD_GUILD_ID: ${DISCORD_GUILD_ID:-}
+
+volumes:
+  bot-data:
